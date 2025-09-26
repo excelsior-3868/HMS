@@ -2,8 +2,7 @@ from rest_framework import serializers
 from .models import Patient, Doctor, Appointments, Insurance,PatientDocument
 
 
-PAPERLESS_URL = "http://localhost:8001/api/documents/post_document/"
-PAPERLESS_TOKEN = "0ed097627519b03e87b239e1d06a3cbd8a086a61"
+# Paperless configuration moved to views.py for security
 
 
 class InsuranceSerializer(serializers.ModelSerializer):
@@ -43,7 +42,8 @@ class PatientSerializer(serializers.ModelSerializer):
             'documents', 'insurances'
         ]
 
-   # ------------------------------
+
+
 # Doctor Serializer
 # ------------------------------
 class DoctorSerializer(serializers.ModelSerializer):

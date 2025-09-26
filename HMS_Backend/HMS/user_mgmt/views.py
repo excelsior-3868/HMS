@@ -6,12 +6,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.core.mail import send_mail
+from django.conf import settings
 from datetime import timedelta
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from rest_framework import status
-
 
 from .models import CustomerUser, CustomerPasswordResetToken
 from .serializers import (
@@ -80,7 +76,7 @@ class PasswordResetRequestView(APIView):
         send_mail(
             "Password Reset Request",
             f"Click the link to reset your password: {reset_link}",
-            "no-reply@example.com",
+            settings.DEFAULT_FROM_EMAIL,
             [email],
             fail_silently=False
         )

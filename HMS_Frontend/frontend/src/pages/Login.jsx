@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react'
-import axios from 'axios'
+import axiosInstance from '../utils/api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSpinner, faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from 'react-router-dom'
@@ -11,7 +11,7 @@ const Login = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { setIsLoggedIn } = useContext(AuthContext);
+  const { login } = useContext(AuthContext);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
@@ -29,30 +29,27 @@ const Login = () => {
     };
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/token/",
-        UserData
-      );
-
+      // 1. Get JWT tokens
+      const response = await axiosInstance.post("/token/", UserData);
+      
+      // 2. Store tokens immediately for subsequent requests
       localStorage.setItem("accessToken", response.data.access);
       localStorage.setItem("refreshToken", response.data.refresh);
 
-      const userResponse = await axios.get(
-        "http://127.0.0.1:8000/api/profile/",
-        {
-          headers: {
-            Authorization: `Bearer ${response.data.access}`,
-          },
-        }
-      );
+      // 3. Now fetch profile with stored token
+      const userResponse = await axiosInstance.get("/profile/");
 
-      localStorage.setItem("userInfo", JSON.stringify(userResponse.data));
+      // 4. Use the login function from AuthContext
+      login(userResponse.data, response.data);
 
       navigate("/");
-      setIsLoggedIn(true);
     } catch (error) {
       console.error("Login Failed:", error.response?.data);
       setError(error.response?.data?.detail || "Invalid username or password");
+      
+      // Clear any partially stored tokens on error
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
     } finally {
       setLoading(false);
     }

@@ -1,20 +1,35 @@
-from rest_framework import viewsets
-from .models import Patient,Doctor,Appointments,Insurance,PatientDocument
-from .serializers import PatientSerializer,InsuranceSerializer,DoctorSerializer,AppointmentSerializer,PatientSerializer
-from rest_framework import generics, permissions, status
+from rest_framework import viewsets, generics, permissions, status
 from rest_framework.response import Response
-from rest_framework import viewsets, status, permissions
 from django.db import transaction
 import requests
 import logging
+from django.http import HttpResponse, JsonResponse
+import datetime
+import json
+
+import os
+from django.conf import settings
+
+from .models import Patient, Doctor, Appointments, Insurance, PatientDocument
+from .serializers import (
+    PatientSerializer, InsuranceSerializer, DoctorSerializer, 
+    AppointmentSerializer, PatientDocumentSerializer
+)
+
 
 logger = logging.getLogger(__name__)
 
+# # Paperless NGX Configuration
+# PAPERLESS_TOKEN = os.getenv('PAPERLESS_TOKEN', '')
+# PAPERLESS_BASE_URL = os.getenv('PAPERLESS_BASE_URL', 'http://localhost:8001')
+# HEADERS = {"Authorization": f"Token {PAPERLESS_TOKEN}"} 
+# PAPERLESS_URL = f"{PAPERLESS_BASE_URL}/api/documents/post_document/"
+# TAGS_URL = f"{PAPERLESS_BASE_URL}/api/tags/"
 
 
 # Create your views here.
 class InsuranceViewSet(viewsets.ModelViewSet):
-    queryset = Insurance.objects.all()
+    queryset = Insurance.objects.select_related('patient')
     serializer_class = InsuranceSerializer
 
 class DoctorViewSet(viewsets.ModelViewSet):
@@ -22,11 +37,26 @@ class DoctorViewSet(viewsets.ModelViewSet):
     serializer_class = DoctorSerializer
 
 class AppointmentViewSet(viewsets.ModelViewSet):
+    queryset = Appointments.objects.select_related('patient', 'doctor')
+    serializer_class = AppointmentSerializer
+
+class ListPatientsViewSet(viewsets.ModelViewSet):
     queryset = Appointments.objects.all()
     serializer_class = AppointmentSerializer
 
+class PatientDocumentViewSet(viewsets.ModelViewSet):
+    serializer_class = PatientDocumentSerializer
 
+    def get_queryset(self):
+        patient_id = self.kwargs.get("patient_id")
+        return PatientDocument.objects.filter(patient_id=patient_id)
+
+    def perform_create(self, serializer):
+        patient_id = self.kwargs.get("patient_id")
+        serializer.save(patient_id=patient_id)
+        
 class PatientViewSet(viewsets.ModelViewSet):
+    # queryset = Patient.objects.select_related().prefetch_related('insurance', 'documents')
     queryset = Patient.objects.all()
     serializer_class = PatientSerializer
     permission_classes = [permissions.IsAuthenticated]

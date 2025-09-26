@@ -29,20 +29,20 @@ class Insurance(models.Model):
     patient = models.ForeignKey(Patient,on_delete=models.SET_NULL ,null=True ,blank =True,related_name='insurance')
 
     def __str__(self):
-        return f"{self.name}-{self.policy_number}"
+        return f"{self.plan_name}-{self.policy_number}"
 
 
 
 class Doctor(models.Model):
     first_name = models.CharField(max_length=255)
     last_name = models.CharField(max_length=255)
-    specilisation = models.CharField(max_length=100)
+    specialisation = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=20)
     
 
     def __str__(self):
-        return f"{self.first_name}{self.last_name}"
+        return f"{self.first_name} {self.last_name}"
     
 class Appointments(models.Model):
     STATUS_CHOICES = [

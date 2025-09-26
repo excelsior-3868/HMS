@@ -87,10 +87,11 @@ class PasswordResetRequestSerializer(serializers.Serializer):
         )
 
         # Send email (simple example, adjust settings)
+        from django.conf import settings
         send_mail(
             subject='Password Reset Request',
             message=f'Use this token to reset your password: {token}',
-            from_email='no-reply@example.com',
+            from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
             fail_silently=False,
         )

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../utils/api";
+import axiosInstance from "../utils/api";
 import { Link } from "react-router-dom";
 
 const Register = () => {
@@ -23,7 +23,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post("register/", form); // maps to CustomerUserRegisterSerializer
+      await axiosInstance.post("register/", form); // maps to CustomerUserRegisterSerializer
       alert("Registration successful!");
       setLoading(false)
       navigate("/login");

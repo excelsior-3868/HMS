@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import axios from "axios";
+import axiosInstance from "../utils/api";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
@@ -46,7 +46,7 @@ const ChangePassword = () => {
 
       try {
         // 🔹 First try with access token
-        response = await axios.post(
+        response = await axiosInstance.post(
           "http://127.0.0.1:8000/api/change-password/",
           {
             current_password: form.old_password,
@@ -61,7 +61,7 @@ const ChangePassword = () => {
       } catch (err) {
         // 🔹 If unauthorized, refresh token
         if (err.response?.status === 401 && refreshToken) {
-          const refreshResponse = await axios.post(
+          const refreshResponse = await axiosInstance.post(
             "http://127.0.0.1:8000/api/token/refresh/",
             { refresh: refreshToken }
           );
@@ -70,7 +70,7 @@ const ChangePassword = () => {
           localStorage.setItem("accessToken", newAccessToken);
 
           // Retry request with new access token
-          response = await axios.post(
+          response = await axiosInstance.post(
             "http://127.0.0.1:8000/api/change-password/",
             {
               current_password: form.old_password,

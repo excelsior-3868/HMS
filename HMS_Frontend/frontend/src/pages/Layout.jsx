@@ -1,26 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { 
-  Users, 
-  UserCheck, 
-  CalendarCheck, 
-  Shield, 
-  Stethoscope, 
-  FileText,
-  Activity,
-  Menu,
-  LogOut,
-  User,
-  ChevronDown,
-  Search,
-  Lock
+  Users, UserCheck, CalendarCheck, Shield, Stethoscope, FileText,
+  Activity, Menu, LogOut, User, ChevronDown, Search, Lock
 } from 'lucide-react';
-import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 
 const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [openMenus, setOpenMenus] = useState({}); // Track which nested menus are open
+
   const userInfo = JSON.parse(localStorage.getItem('userInfo')) || {};
   const username = userInfo.username || 'User';
   const navigate = useNavigate();
@@ -32,23 +22,81 @@ const Layout = () => {
     navigate("/login");
   };
 
-   const handleChangePassword = () => {
+  const handleChangePassword = () => {
     setDropdownOpen(false);
     navigate('/change-password');
-    
   };
+
+  const toggleSubMenu = (id) => {
+    setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Activity, path: '/' },
-    { id: 'patients', label: 'Patients', icon: Users, path: '/patients' },
-    { id: 'doctors', label: 'Doctors', icon: Stethoscope, path: '/doctors' },
-    { id: 'appointments', label: 'Appointments', icon: CalendarCheck, path: '/appointments' },
+    {
+      id: 'patients',
+      label: 'Patients',
+      icon: Users,
+      children: [
+        { id: 'add_patients', label: 'Add Patients', icon: Stethoscope, path: '/add_patients' },
+        { id: 'list_patients', label: 'List Patients', icon: CalendarCheck, path: '/list_patients' },
+      ],
+    },
+    { 
+      id: 'letter', 
+      label: 'Letter', icon: CalendarCheck,
+      children:[
+        { id: 'outgoing_letter', label: 'Outgoing Letter', icon: CalendarCheck, path: '/outgoing_letter' },
+        { id: 'incoming_letter', label: 'Incoming Letter', icon: CalendarCheck, path: '/incoming_letter' },
+      ]  ,
+    },
     { id: 'insurance', label: 'Insurance', icon: Shield, path: '/insurance' },
     { id: 'reports', label: 'Reports', icon: FileText, path: '/reports' },
     { id: 'billing', label: 'Billing', icon: UserCheck, path: '/billing' },
-    { id: 'logout', label: 'Logout', icon: LogOut, action :handleLogout },
+    { id: 'logout', label: 'Logout', icon: LogOut, action: handleLogout },
   ];
 
-  
+  const renderMenuItem = (item) => {
+    const Icon = item.icon;
+    const isActive = location.pathname === item.path;
+
+    return (
+      <li key={item.id}>
+        <button
+          onClick={() => {
+            if (item.children) {
+              toggleSubMenu(item.id);
+            } else if (item.action) {
+              item.action();
+            } else if (item.path) {
+              navigate(item.path);
+            }
+          }}
+          className={`w-full flex items-center px-4 py-3 text-sm font-medium transition-colors duration-200 hover:bg-slate-700 ${
+            isActive ? 'bg-slate-700 border-r-2 border-blue-400' : ''
+          }`}
+        >
+          <Icon className="w-5 h-5 flex-shrink-0" />
+          {!sidebarCollapsed && <span className="ml-3">{item.label}</span>}
+          {!sidebarCollapsed && item.children && (
+            <ChevronDown
+              className={`ml-auto w-4 h-4 transform transition-transform duration-200 ${
+                openMenus[item.id] ? 'rotate-180' : ''
+              }`}
+            />
+          )}
+        </button>
+
+        {/* Render nested children if open */}
+        {item.children && openMenus[item.id] && (
+          <ul className="ml-6 mt-1 space-y-1">
+            {item.children.map((child) => renderMenuItem(child))}
+          </ul>
+        )}
+      </li>
+    );
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
@@ -62,31 +110,9 @@ const Layout = () => {
           </div>
         </div>
 
-        <nav className="flex-1 py-4">
+        <nav className="flex-1 py-4 overflow-y-auto">
           <ul className="space-y-1">
-            {menuItems.map(item => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <li key={item.id}>
-                  <button
-                     onClick={() => {
-                      if (item.action) {
-                          item.action(); // call the function
-                      } else if (item.path) {
-                           navigate(item.path); // navigate if path exists
-                      }
-                 }}
-                    className={`w-full flex items-center px-4 py-3 text-sm font-medium transition-colors duration-200 hover:bg-slate-700 ${
-                      isActive ? 'bg-slate-700 border-r-2 border-blue-400' : ''
-                    }`}
-                  >
-                    <Icon className="w-5 h-5 flex-shrink-0" />
-                    {!sidebarCollapsed && <span className="ml-3">{item.label}</span>}
-                  </button>
-                </li>
-              );
-            })}
+            {menuItems.map((item) => renderMenuItem(item))}
           </ul>
         </nav>
 
@@ -115,7 +141,6 @@ const Layout = () => {
           </div>
 
           <div className="flex items-center space-x-4">
-            {/* Search */}
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <input
@@ -125,10 +150,8 @@ const Layout = () => {
               />
             </div>
 
-           
-            {/* User Profile with Dropdown */}
             <div className="relative">
-              <div className="flex items-center space-x-3" onClick={() => setDropdownOpen(!dropdownOpen)}>
+              <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setDropdownOpen(!dropdownOpen)}>
                 <div className="text-right">
                   <p className="text-sm font-medium text-gray-800">Welcome! {username}</p>
                   <p className="text-xs text-gray-500">Administrator</p>
@@ -140,17 +163,20 @@ const Layout = () => {
                   <ChevronDown className="w-4 h-4 text-gray-400" />
                 </button>
               </div>
+
               {dropdownOpen && (
                 <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
-                  <button onClick={handleChangePassword}  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
-                     <Lock className="w-5 h-5 text-gray-600 mr-2" /> Change Password
+                  <button
+                    onClick={handleChangePassword}
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center"
+                  >
+                    <Lock className="w-5 h-5 text-gray-600 mr-2" /> Change Password
                   </button>
-                
                   <button
                     onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center"
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center"
                   >
-                  <LogOut className="w-5 h-5 text-gray-600 mr-2" /> Logout
+                    <LogOut className="w-5 h-5 text-gray-600 mr-2" /> Logout
                   </button>
                 </div>
               )}

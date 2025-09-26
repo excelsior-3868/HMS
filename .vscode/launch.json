@@ -6,7 +6,11 @@
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}//HMS_Backend//HMS//manage.py",
-            "args": ["runserver", "8000"],
+            "args": ["runserver", 
+                    "--noreload",
+                    "--nothreading",
+                    "8000"
+                    ],
             "django": true,
             "justMyCode": false,
             "env": {

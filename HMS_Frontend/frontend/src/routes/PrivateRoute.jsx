@@ -4,7 +4,12 @@ import { AuthContext } from '../context/AuthContext'
 import { Navigate } from 'react-router-dom'
 
 const Privateroute = ({children}) => {
-  const {isLoggedIn} = useContext(AuthContext)
+  const {isLoggedIn, loading} = useContext(AuthContext)
+  
+  if (loading) {
+    return null
+  }
+  
   return isLoggedIn ? (
     children
   ) : (

@@ -14,6 +14,18 @@ import Appointments from './pages/Appointments';
 import Insurance from './pages/Insurance';
 import Dashboard from "./pages/Dashboard";
 import ChangePassword from "./pages/ChangePassword";
+import ListPatients from "./pages/ListPatients";
+import PatientDocument from "./pages/PatientDocument";
+import OutgoingLetter from "./pages/OutgoingLetter";
+
+
+
+const NotFound = () => (
+  <div className="text-center mt-20">
+    <h1 className="text-4xl font-bold text-red-500">404</h1>
+    <p className="text-gray-700 mt-4">Page Not Found</p>
+  </div>
+);
 
 
 function App() {
@@ -27,12 +39,16 @@ function App() {
         <Route path='/password-reset-confirm' element={<Publicroute><PasswordResetConfirm /></Publicroute> } /> 
                
           <Route path="/" element={<Privateroute><Layout /></Privateroute>}>
-          <Route index element={<Privateroute><Dashboard /></Privateroute>} />
-          <Route path="patients" element={<Privateroute><Patients /></Privateroute>} />
-          <Route path="change-password" element={<Privateroute><ChangePassword /></Privateroute>} />
-          <Route path="doctors" element={<Privateroute><Doctors /></Privateroute>} />
-          <Route path="appointments" element={<Privateroute><Appointments /></Privateroute>} />
-          <Route path="insurance" element={<Privateroute><Insurance /></Privateroute>} />
+          <Route index element={<Dashboard />} />
+          <Route path="add_patients" element={<Patients />} />
+           <Route path="list_patients" element={<ListPatients />} />
+          <Route path="patients_document/:id" element={<PatientDocument />} />
+           <Route path="outgoing_letter" element={<OutgoingLetter />} />
+          <Route path="change-password" element={<ChangePassword />} />
+          <Route path="appointments" element={<Appointments />} />
+          <Route path="insurance" element={<Insurance />} />
+          {/* Catch-all route */}
+          <Route path="*" element={<NotFound />} />
           
         </Route>
       </Routes>
@@ -42,3 +58,7 @@ function App() {
 }
 
 export default App;
+
+
+
+
